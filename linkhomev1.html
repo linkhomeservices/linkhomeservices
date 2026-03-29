@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoofPro OS — Business Management System</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0e14;--bg2:#12151e;--bg3:#181c28;--surface:#1e2232;--surface2:#252a3d;--surface3:#2d3350;
+  --accent:#e07b3a;--accent-d:#c4652a;--accent-l:#f0985a;--accent-glow:rgba(224,123,58,0.12);
+  --blue:#4a8ff5;--blue-d:#2d6fd4;--green:#3dc98a;--red:#e05050;--yellow:#f5be42;--purple:#9b72f5;--cyan:#3dd5e5;
+  --text:#f0f2fa;--text2:#9099c0;--text3:#555e80;--text4:#373f60;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--border3:rgba(255,255,255,0.16);
+  --r:8px;--r-lg:12px;--r-xl:16px;
+  --font:'DM Sans',sans-serif;--display:'Syne',sans-serif;--mono:'DM Mono',monospace;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+html,body,#root{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:var(--font);outline:none}
+input[type=checkbox]{accent-color:var(--accent);cursor:pointer}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:224px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width 0.2s}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* ── SIDEBAR ── */
+.logo{padding:20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#f5a030);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.logo-name{font-family:var(--display);font-size:17px;font-weight:700;color:var(--text);letter-spacing:-0.3px;line-height:1.1}
+.logo-tag{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:0.5px}
+.nav{padding:10px 8px;flex:1;overflow-y:auto}
+.nav-group{margin-bottom:18px}
+.nav-section-label{font-size:9.5px;font-weight:700;color:var(--text4);letter-spacing:1.5px;text-transform:uppercase;padding:0 8px 4px}
+.nav-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border-radius:var(--r);background:transparent;color:var(--text2);font-size:13px;font-weight:400;transition:all 0.15s;margin-bottom:1px;text-align:left}
+.nav-btn:hover{background:var(--surface);color:var(--text)}
+.nav-btn.active{background:var(--accent-glow);color:var(--accent);font-weight:500;border:1px solid rgba(224,123,58,0.18)}
+.nav-btn .ni{width:16px;text-align:center;font-size:14px;flex-shrink:0;opacity:0.8}
+.nav-btn.active .ni{opacity:1}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:10px;font-family:var(--mono)}
+.sidebar-user{padding:12px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);background:var(--surface);cursor:pointer}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--purple))}
+.user-nm{font-size:12.5px;font-weight:500;color:var(--text)}
+.user-role{font-size:10.5px;color:var(--text3)}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;gap:12px;padding:13px 24px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;min-height:55px}
+.page-title{font-family:var(--display);font-size:16px;font-weight:700;color:var(--text);letter-spacing:-0.2px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.breadcrumb{font-size:12px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.breadcrumb-sep{color:var(--text4)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);font-size:13px;font-weight:500;transition:all 0.15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-d)}
+.btn-ghost{background:var(--surface);color:var(--text2);border:1px solid var(--border2)}.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:rgba(224,80,80,0.15);color:var(--red);border:1px solid rgba(224,80,80,0.2)}.btn-danger:hover{background:rgba(224,80,80,0.25)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+.btn-icon{width:32px;height:32px;padding:0;justify-content:center;border-radius:var(--r)}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:22px 24px}
+.content-full{flex:1;overflow-y:auto}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px}
+.card-sm{padding:14px 16px}
+.card-title{font-family:var(--display);font-size:13.5px;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title-text{display:flex;align-items:center;gap:7px}
+
+/* ── METRICS ── */
+.metric-grid{display:grid;gap:12px;margin-bottom:20px}
+.metric-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px}
+.metric-label{font-size:10.5px;font-weight:600;color:var(--text3);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px}
+.metric-value{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--text);letter-spacing:-0.5px}
+.metric-sub{font-size:11px;margin-top:4px;display:flex;align-items:center;gap:4px}
+
+/* ── FORM ── */
+.form-field{margin-bottom:14px}
+.form-label{display:block;font-size:11.5px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:0.3px;text-transform:uppercase}
+.form-input{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:9px 12px;color:var(--text);font-size:13.5px;transition:border-color 0.15s}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--text4)}
+.form-select{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:9px 12px;color:var(--text);font-size:13.5px;appearance:none;cursor:pointer}
+.form-select option{background:var(--bg3)}
+.form-textarea{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:9px 12px;color:var(--text);font-size:13.5px;resize:vertical;min-height:80px}
+.form-row{display:grid;gap:12px}
+.form-row-2{grid-template-columns:1fr 1fr}
+.form-row-3{grid-template-columns:1fr 1fr 1fr}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10.5px;font-weight:600;color:var(--text3);letter-spacing:0.7px;text-transform:uppercase;padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,0.02);cursor:pointer}
+.tbl-num{font-family:var(--mono);font-size:13px}
+
+/* ── STATUS PILLS ── */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill-green{background:rgba(61,201,138,0.12);color:var(--green)}
+.pill-red{background:rgba(224,80,80,0.12);color:var(--red)}
+.pill-yellow{background:rgba(245,190,66,0.12);color:var(--yellow)}
+.pill-blue{background:rgba(74,143,245,0.12);color:var(--blue)}
+.pill-purple{background:rgba(155,114,245,0.12);color:var(--purple)}
+.pill-gray{background:rgba(144,153,192,0.1);color:var(--text2)}
+.pill-accent{background:var(--accent-glow);color:var(--accent)}
+.pill-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-xl);padding:0;max-height:90vh;overflow-y:auto;width:100%;box-shadow:var(--shadow);position:relative}
+.modal-sm{max-width:480px}
+.modal-md{max-width:640px}
+.modal-lg{max-width:860px}
+.modal-xl{max-width:1100px}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:10;border-radius:var(--r-xl) var(--r-xl) 0 0}
+.modal-title{font-family:var(--display);font-size:15px;font-weight:700;color:var(--text)}
+.modal-body{padding:22px}
+.modal-footer{padding:16px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:10px;background:var(--bg2);border-radius:0 0 var(--r-xl) var(--r-xl)}
+.close-btn{background:var(--surface);border:1px solid var(--border2);border-radius:6px;color:var(--text2);width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:all 0.15s;flex-shrink:0}
+.close-btn:hover{background:var(--surface2);color:var(--text)}
+
+/* ── KANBAN ── */
+.kanban-wrapper{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;height:100%;align-items:flex-start}
+.kanban-col{flex-shrink:0;width:218px;display:flex;flex-direction:column}
+.col-head{display:flex;align-items:center;justify-content:space-between;padding:8px 4px;margin-bottom:8px}
+.col-name{font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--text2);display:flex;align-items:center;gap:6px}
+.col-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.col-count-badge{font-size:10px;font-family:var(--mono);color:var(--text3);background:var(--surface);padding:2px 8px;border-radius:10px}
+.col-value{font-size:10px;font-family:var(--mono);color:var(--text4);margin-top:1px}
+.deal-cards{display:flex;flex-direction:column;gap:7px;min-height:80px;padding:3px 0}
+.deal-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px;cursor:grab;transition:all 0.15s;user-select:none}
+.deal-card:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,0.3)}
+.deal-card.dragging{opacity:0.4;transform:rotate(1deg)}
+.deal-card.drag-over{border-color:var(--accent);background:var(--accent-glow)}
+.deal-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px}
+.deal-addr{font-size:11px;color:var(--text3);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deal-foot{display:flex;align-items:center;justify-content:space-between}
+.deal-val{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--accent-l)}
+.deal-age{font-size:10.5px;color:var(--text4)}
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--r);padding:14px;text-align:center;font-size:11px;color:var(--text4);transition:all 0.15s}
+.drop-zone.over{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;background:var(--surface);padding:3px;border-radius:10px;border:1px solid var(--border);width:fit-content;margin-bottom:20px}
+.tab-btn{padding:6px 14px;border-radius:8px;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--text2);background:transparent;border:none;transition:all 0.15s;font-family:var(--font)}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{background:var(--accent);color:#fff}
+
+/* ── FILTERS ── */
+.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.filter-input{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:7px 12px;color:var(--text);font-size:13px;min-width:160px}
+.filter-select{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:7px 12px;color:var(--text2);font-size:12.5px;cursor:pointer}
+
+/* ── ESTIMATE TABLE ── */
+.est-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.est-tbl th{background:var(--surface);font-size:10px;font-weight:700;color:var(--text3);letter-spacing:0.7px;text-transform:uppercase;padding:7px 8px;border:1px solid var(--border);white-space:nowrap;text-align:left}
+.est-tbl td{padding:6px 7px;border:1px solid var(--border);vertical-align:middle}
+.est-inp{background:var(--bg3);border:1px solid transparent;border-radius:5px;padding:4px 6px;color:var(--text);font-size:12px;width:100%;transition:border-color 0.15s;font-family:var(--mono)}
+.est-inp:focus{border-color:var(--accent);background:var(--surface)}
+.est-inp-wide{width:130px}
+.vis-toggle{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border2);font-size:11px;transition:all 0.15s;flex-shrink:0}
+.vis-toggle.on{background:rgba(61,201,138,0.15);border-color:var(--green);color:var(--green)}
+.vis-toggle.off{background:var(--surface);color:var(--text4)}
+
+/* ── PROFITABILITY ── */
+.profit-box{background:var(--surface);border-radius:var(--r);padding:14px}
+.p-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px}
+.p-lbl{color:var(--text2)}
+.p-val{font-family:var(--mono);font-weight:500}
+.p-divider{height:1px;background:var(--border);margin:6px 0}
+.p-total .p-lbl{font-weight:600;color:var(--text)}
+.p-total .p-val{font-size:15px;color:var(--green)}
+
+/* ── ACTIVITY FEED ── */
+.activity-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.activity-text{font-size:12.5px;color:var(--text2);line-height:1.5}
+.activity-text strong{color:var(--text);font-weight:500}
+.activity-time{font-size:10.5px;color:var(--text4);font-family:var(--mono)}
+
+/* ── MISC UTILS ── */
+.divider{height:1px;background:var(--border);margin:16px 0}
+.section-label{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px}
+.text-green{color:var(--green)}.text-red{color:var(--red)}.text-yellow{color:var(--yellow)}.text-blue{color:var(--blue)}.text-accent{color:var(--accent)}.text-muted{color:var(--text2)}.text-dim{color:var(--text3)}
+.mono{font-family:var(--mono)}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-end{justify-content:flex-end}.gap-4{gap:4px}.gap-6{gap:6px}.gap-8{gap:8px}.gap-10{gap:10px}.gap-12{gap:12px}.gap-16{gap:16px}.gap-20{gap:20px}.flex-1{flex:1}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mb-4{margin-bottom:4px}.mb-6{margin-bottom:6px}.mb-8{margin-bottom:8px}.mb-10{margin-bottom:10px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}.mb-20{margin-bottom:20px}
+.mt-4{margin-top:4px}.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}
+.w-full{width:100%}
+.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fw-6{font-weight:600}.fw-5{font-weight:500}
+.fs-11{font-size:11px}.fs-12{font-size:12px}.fs-13{font-size:13px}
+
+/* ── PROGRESS BAR ── */
+.progress-track{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.4s}
+
+/* ── CAMPAIGN CARD ── */
+.campaign-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 20px;display:flex;align-items:flex-start;gap:14px;transition:border-color 0.15s}
+.campaign-card:hover{border-color:var(--border2)}
+.campaign-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.step-tag{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:12px;font-family:var(--mono);white-space:nowrap}
+.step-email{background:rgba(74,143,245,0.12);color:var(--blue)}
+.step-sms{background:rgba(61,201,138,0.12);color:var(--green)}
+.step-vm{background:rgba(155,114,245,0.12);color:var(--purple)}
+
+/* ── TOGGLE ── */
+.toggle{width:38px;height:22px;border-radius:11px;background:var(--surface2);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;border:none}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left 0.2s}
+.toggle.on{background:var(--green)}.toggle.on::after{left:19px}
+
+/* ── INVOICE ── */
+.invoice-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:border-color 0.15s}
+.invoice-row:hover{border-color:var(--border2)}
+
+/* ── JOB COST BAR ── */
+.jcb-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.jcb-label{width:120px;font-size:12px;color:var(--text2);flex-shrink:0}
+.jcb-val{width:80px;text-align:right;font-size:12px;font-family:var(--mono);color:var(--text);flex-shrink:0}
+.jcb-over{color:var(--red)!important}
+
+/* ── DRAG DROP STYLING ── */
+.kanban-col-body{flex:1;min-height:60px}
+
+/* ── COMM HISTORY ── */
+.comm-item{padding:12px;border-radius:var(--r);background:var(--surface);margin-bottom:8px;border-left:3px solid transparent}
+.comm-item.email{border-left-color:var(--blue)}
+.comm-item.sms{border-left-color:var(--green)}
+.comm-item.call{border-left-color:var(--purple)}
+.comm-item.note{border-left-color:var(--text3)}
+.comm-type{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px}
+.comm-body{font-size:12.5px;color:var(--text2);line-height:1.5}
+.comm-meta{font-size:10.5px;color:var(--text4);font-family:var(--mono);margin-top:4px}
+
+/* ── PROPOSAL PREVIEW ── */
+.proposal{background:#fff;color:#1a1a2e;font-family:'DM Sans',sans-serif;padding:40px;border-radius:var(--r-lg);max-width:720px;margin:0 auto}
+.proposal h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#0c0e14;margin-bottom:4px}
+.proposal-accent{color:#e07b3a}
+.proposal table{width:100%;border-collapse:collapse;font-size:13px}
+.proposal th{background:#f5f5f8;color:#555;font-size:11px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;padding:8px 12px;text-align:left;border-bottom:2px solid #e0e0e8}
+.proposal td{padding:10px 12px;border-bottom:1px solid #eee;vertical-align:top}
+.proposal-total{background:#0c0e14;color:#fff;padding:20px 28px;border-radius:10px;margin-top:20px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+/* ════════════════════════════════════════════════════════════
+   DATA LAYER — Centralized state with service-agnostic schema
+   ════════════════════════════════════════════════════════════ */
+const SERVICE_TYPES = ['Roofing','Restoration','Exterior','Coatings','Maintenance','Other'];
+const LEAD_SOURCES = ['Website','Referral','Door Knock','Mailer','Google Ads','Facebook','Storm Chaser','Other'];
+const UNIT_TYPES = ['Per Square','Per LF','Per Sheet','Per Bundle','Per Hour','Flat Price','Per Unit','Per SqFt'];
+const PIPELINE_STAGES = ['New Lead','Contacted','Inspection Scheduled','Inspection Completed','Estimate Sent','Follow-Up','Won','Lost'];
+const STAGE_COLORS = {'New Lead':'#9099c0','Contacted':'#4a8ff5','Inspection Scheduled':'#f5be42','Inspection Completed':'#9b72f5','Estimate Sent':'#e07b3a','Follow-Up':'#3dd5e5','Won':'#3dc98a','Lost':'#e05050'};
+const REPS = ['Jake Martinez','Sarah Chen','Mike Okafor'];
+
+const fmt = n => n == null ? '$0' : '$' + Math.round(n).toLocaleString();
+const fmtD = n => n == null ? '$0.00' : '$' + parseFloat(n).toFixed(2);
+const pct = n => n == null ? '0%' : Math.round(n) + '%';
+const ago = d => { const diff = Date.now() - new Date(d); const h = Math.floor(diff/3600000); if(h<24) return h+'h ago'; const day=Math.floor(h/24); return day+'d ago'; };
+
+const genId = () => Math.random().toString(36).slice(2,9);
+
+const INIT_LEADS = [
+  {id:'l1',name:'Johnson Residence',firstName:'Tom',lastName:'Johnson',phone:'(801)555-2134',email:'tom.johnson@email.com',address:'456 Maple Drive, SLC, UT',serviceType:'Roofing',leadSource:'Referral',rep:'Jake Martinez',status:'Estimate Sent',stage:'Estimate Sent',value:18400,notes:'Full tear-off and reroof. Possible wood rot on north slope.',createdAt:'2026-03-25T10:00:00Z',tags:['Priority','Insurance']},
+  {id:'l2',name:'Harmon Commercial',firstName:'Dale',lastName:'Harmon',phone:'(801)555-7891',email:'dale@harmoncorp.com',address:'1200 Industrial Blvd, Ogden, UT',serviceType:'Roofing',leadSource:'Door Knock',rep:'Jake Martinez',status:'Won',stage:'Won',value:64200,notes:'Large commercial flat roof. TPO system preferred.',createdAt:'2026-03-20T08:00:00Z',tags:['Commercial','Hot Lead']},
+  {id:'l3',name:'Rivera HOA',firstName:'Maria',lastName:'Rivera',phone:'(801)555-3344',email:'m.rivera@riverahoa.org',address:'400 Sunrise Circle, Provo, UT',serviceType:'Roofing',leadSource:'Website',rep:'Sarah Chen',status:'Inspection Scheduled',stage:'Inspection Scheduled',value:31000,notes:'12-unit HOA complex. Board approval needed.',createdAt:'2026-03-27T09:30:00Z',tags:['HOA']},
+  {id:'l4',name:'Taylor Build',firstName:'Chris',lastName:'Taylor',phone:'(801)555-9900',email:'chris@taylorbuilt.com',address:'789 Cedar Road, Draper, UT',serviceType:'Restoration',leadSource:'Google Ads',rep:'Mike Okafor',status:'Follow-Up',stage:'Follow-Up',value:9800,notes:'Hail damage claim. Adjuster meeting next week.',createdAt:'2026-03-22T11:00:00Z',tags:['Insurance']},
+  {id:'l5',name:'Peterson Build',firstName:'Amy',lastName:'Peterson',phone:'(801)555-5566',email:'amy@petersonhomes.com',address:'8801 Oak Ave, Sandy, UT',serviceType:'Roofing',leadSource:'Referral',rep:'Jake Martinez',status:'New Lead',stage:'New Lead',value:55000,notes:'New construction. Need spec sheet for architect.',createdAt:'2026-03-29T07:00:00Z',tags:['New Construction']},
+  {id:'l6',name:'Garcia Home',firstName:'Luis',lastName:'Garcia',phone:'(801)555-7722',email:'lgarcia@gmail.com',address:'221 Oak Street, Murray, UT',serviceType:'Roofing',leadSource:'Mailer',rep:'Sarah Chen',status:'Won',stage:'Won',value:16700,notes:'Architectural shingles. Good referral source.',createdAt:'2026-03-10T14:00:00Z',tags:[]},
+  {id:'l7',name:'Williams Family',firstName:'Bob',lastName:'Williams',phone:'(801)555-4411',email:'bob.w@icloud.com',address:'4210 Elm St, West Valley, UT',serviceType:'Exterior',leadSource:'Storm Chaser',rep:'Mike Okafor',status:'Contacted',stage:'Contacted',value:22000,notes:'Storm damage. Multiple services potential.',createdAt:'2026-03-28T16:30:00Z',tags:['Storm','Priority']},
+];
+
+const INIT_COMMS = {
+  l1:[{id:'c1',type:'email',subject:'Your Roof Estimate is Ready',body:'Hi Tom, please find your estimate attached...',date:'2026-03-27T09:00:00Z',direction:'out'},{id:'c2',type:'sms',body:'Hi Tom, just following up on your estimate. Let us know if you have questions!',date:'2026-03-28T10:30:00Z',direction:'out'},{id:'c3',type:'sms',body:'Thanks, will review this weekend.',date:'2026-03-28T11:15:00Z',direction:'in'},{id:'c4',type:'note',body:'Customer mentioned they are comparing 2 other bids. Follow up Monday.',date:'2026-03-28T12:00:00Z',direction:'internal'}],
+  l2:[{id:'c5',type:'call',body:'Spoke with Dale for 18 min. Contract signed. Scheduling crew for Apr 3.',date:'2026-03-25T14:00:00Z',direction:'out'}],
+  l3:[{id:'c6',type:'email',subject:'Inspection Confirmation',body:'Hi Maria, confirming your inspection for Friday March 31...',date:'2026-03-28T08:00:00Z',direction:'out'}],
+};
+
+const INIT_ESTIMATES = [
+  {id:'e1',leadId:'l1',number:'EST-2026-047',title:'Johnson Residence — Full Reroof',status:'Sent',createdAt:'2026-03-26T10:00:00Z',
+   globalMarkup:35,taxRate:0,notes:'Includes full tear-off, haul away, and cleanup.',
+   visibilitySettings:{laborCost:false,materialCost:false,costPerSq:false,internalNotes:false,markup:false,margin:false},
+   lineItems:[
+    {id:'li1',name:'Arch. Shingles 30yr',desc:'Owens Corning Duration — Weathered Wood',unit:'Per Square',qty:24,laborCost:45,materialCost:185,markup:35,taxable:true,notes:'Primary surface material',visible:true},
+    {id:'li2',name:'Synthetic Underlayment',desc:'Rhino Synthetic — full coverage',unit:'Per Square',qty:24,laborCost:8,materialCost:28,markup:35,taxable:true,notes:'',visible:true},
+    {id:'li3',name:'Ridge Cap',desc:'Hip & Ridge shingles to match field',unit:'Per Bundle',qty:6,laborCost:25,materialCost:42,markup:35,taxable:true,notes:'',visible:true},
+    {id:'li4',name:'Drip Edge',desc:'Aluminum drip edge — galvanized',unit:'Per LF',qty:160,laborCost:1.25,materialCost:1.20,markup:35,taxable:true,notes:'Internal only — commodities',visible:false},
+    {id:'li5',name:'Ice & Water Shield',desc:'Grace Ice & Water Shield at eaves and valleys',unit:'Per Square',qty:4,laborCost:12,materialCost:85,markup:35,taxable:true,notes:'',visible:true},
+    {id:'li6',name:'Tear-off & Haul',desc:'Remove existing layer, haul debris',unit:'Per Square',qty:24,laborCost:40,materialCost:0,markup:30,taxable:false,notes:'2-man crew, estimate 1 day',visible:true},
+    {id:'li7',name:'Installation Labor',desc:'Full installation crew',unit:'Per Square',qty:24,laborCost:85,materialCost:0,markup:30,taxable:false,notes:'',visible:true},
+    {id:'li8',name:'Flashing & Penetrations',desc:'Step flashing, pipe boots, valley flashing',unit:'Flat Price',qty:1,laborCost:320,materialCost:180,markup:35,taxable:true,notes:'',visible:true},
+   ]
+  }
+];
+
+const INIT_INVOICES = [
+  {id:'inv1',leadId:'l2',number:'INV-0046',title:'Harmon Commercial — 50% Deposit',type:'Deposit',amount:32100,paid:32100,status:'Paid',dueDate:'2026-03-28',createdAt:'2026-03-20T00:00:00Z'},
+  {id:'inv2',leadId:'l6',number:'INV-0045',title:'Garcia Home — Final Invoice',type:'Final',amount:16700,paid:16700,status:'Paid',dueDate:'2026-03-25',createdAt:'2026-03-15T00:00:00Z'},
+  {id:'inv3',leadId:'l1',number:'INV-0047',title:'Johnson Residence — Deposit',type:'Deposit',amount:9200,paid:0,status:'Unpaid',dueDate:'2026-04-05',createdAt:'2026-03-27T00:00:00Z'},
+  {id:'inv4',leadId:'l4',number:'INV-0044',title:'Taylor Build — Repair Invoice',type:'Final',amount:9800,paid:4900,status:'Partial',dueDate:'2026-03-20',createdAt:'2026-03-10T00:00:00Z'},
+  {id:'inv5',leadId:'l3',number:'INV-0043',title:'Rivera HOA — Deposit',type:'Deposit',amount:15500,paid:0,status:'Overdue',dueDate:'2026-03-15',createdAt:'2026-03-01T00:00:00Z'},
+];
+
+const INIT_JOBS = [
+  {id:'j1',leadId:'l2',name:'Harmon Commercial',budgetMaterial:30000,budgetLabor:18000,budgetSub:4500,actualMaterial:28480,actualLabor:12800,actualSub:4680,revenue:64200,status:'Active'},
+  {id:'j2',leadId:'l6',name:'Garcia Home',budgetMaterial:8000,budgetLabor:6000,budgetSub:0,actualMaterial:7200,actualLabor:5400,actualSub:0,revenue:16700,status:'Completed'},
+  {id:'j3',leadId:'l1',name:'Johnson Residence',budgetMaterial:7500,budgetLabor:5500,budgetSub:0,actualMaterial:0,actualLabor:0,actualSub:0,revenue:18400,status:'Pending'},
+];
+
+const INIT_CAMPAIGNS = [
+  {id:'camp1',name:'New Lead Nurture',trigger:'New lead added',serviceTypes:['Roofing','Restoration','Exterior','Coatings','Maintenance'],active:true,stats:{enrolled:84,opened:68,responded:24},
+   steps:[{type:'email',delay:0,label:'Welcome email'},{ type:'sms',delay:1,label:'Intro SMS'},{type:'email',delay:3,label:'Value content'},{type:'vm',delay:5,label:'Voicemail drop'},{type:'sms',delay:7,label:'Final SMS'}]},
+  {id:'camp2',name:'Estimate Follow-Up',trigger:'Estimate sent — no response',serviceTypes:['Roofing','Restoration'],active:true,stats:{enrolled:31,opened:22,responded:9},
+   steps:[{type:'email',delay:1,label:'Thank you + review est.'},{type:'sms',delay:2,label:'Quick check-in'},{type:'vm',delay:4,label:'Voicemail'},{type:'email',delay:7,label:'Last chance email'},{type:'sms',delay:10,label:'Closing SMS'}]},
+  {id:'camp3',name:'Inspection Scheduled',trigger:'Inspection booked',serviceTypes:['Roofing','Exterior'],active:true,stats:{enrolled:18,opened:16,responded:14},
+   steps:[{type:'email',delay:0,label:'Confirmation email'},{type:'sms',delay:-1,label:'Day-before reminder'},{type:'sms',delay:0,label:'Day-of reminder'}]},
+  {id:'camp4',name:'Win-Back — Old Leads',trigger:'No activity 30+ days',serviceTypes:['Roofing','Restoration','Exterior','Coatings','Maintenance'],active:false,stats:{enrolled:132,opened:45,responded:14},
+   steps:[{type:'vm',delay:0,label:'Re-engagement VM'},{type:'sms',delay:1,label:'Check-in SMS'},{type:'email',delay:3,label:'Special offer email'}]},
+  {id:'camp5',name:'Missed Call Recovery',trigger:'Missed call logged',serviceTypes:['Roofing','Restoration','Exterior','Coatings','Maintenance'],active:true,stats:{enrolled:22,opened:18,responded:15},
+   steps:[{type:'sms',delay:0,label:'Instant SMS callback'},{type:'email',delay:0,label:'Auto-email + call link'},{type:'vm',delay:2,label:'Voicemail drop'}]},
+];
+
+/* ════════════════════════════════════════════════════════════
+   UTILITY COMPONENTS
+   ════════════════════════════════════════════════════════════ */
+function Icon({name,size=14}){
+  const icons={
+    dashboard:'◈',crm:'👤',pipeline:'⬡',estimate:'◳',invoice:'◻',jobcost:'◈',campaign:'⟲',
+    plus:'+',close:'×',edit:'✎',trash:'🗑',eye:'👁',eyeoff:'—',send:'→',check:'✓',
+    dollar:'$',chart:'▦',filter:'⊟',search:'⌕',phone:'☎',mail:'✉',sms:'💬',vm:'🎙',
+    warn:'⚠',info:'ℹ',drag:'⠿',arrow:'›',home:'⌂'
+  };
+  return <span style={{fontSize:size,lineHeight:1}}>{icons[name]||'·'}</span>;
+}
+
+function Modal({title,size='md',onClose,children,footer}){
+  return <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className={`modal modal-${size}`}>
+      <div className="modal-header">
+        <div className="modal-title">{title}</div>
+        <button className="close-btn" onClick={onClose}>×</button>
+      </div>
+      <div className="modal-body">{children}</div>
+      {footer && <div className="modal-footer">{footer}</div>}
+    </div>
+  </div>;
+}
+
+function Pill({color,children}){return <span className={`pill pill-${color}`}><span className="pill-dot"/>{children}</span>;}
+
+function Toggle({on,onChange}){
+  return <button className={`toggle ${on?'on':''}`} onClick={()=>onChange(!on)}/>;
+}
+
+function ProgressBar({value,max,color='var(--accent)',warn=false}){
+  const pct = Math.min(100,(value/Math.max(max,1))*100);
+  const over = value>max;
+  return <div className="progress-track" style={{flex:1}}>
+    <div className="progress-fill" style={{width:pct+'%',background:over?'var(--red)':warn&&pct>85?'var(--yellow)':color}}/>
+  </div>;
+}
+
+function FormField({label,children}){
+  return <div className="form-field"><label className="form-label">{label}</label>{children}</div>;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODULE: DASHBOARD
+   ════════════════════════════════════════════════════════════ */
+function Dashboard({leads,estimates,invoices,jobs,setView}){
+  const won = leads.filter(l=>l.stage==='Won');
+  const active = leads.filter(l=>!['Won','Lost'].includes(l.stage));
+  const pipelineVal = active.reduce((s,l)=>s+l.value,0);
+  const wonVal = won.reduce((s,l)=>s+l.value,0);
+  const collected = invoices.filter(i=>i.status==='Paid').reduce((s,i)=>s+i.paid,0);
+  const overdue = invoices.filter(i=>i.status==='Overdue'||i.status==='Partial');
+  const margins = jobs.filter(j=>j.status==='Completed').map(j=>{const cost=j.actualMaterial+j.actualLabor+j.actualSub;const gp=j.revenue-cost;return j.revenue>0?gp/j.revenue*100:0;});
+  const avgMargin = margins.length?margins.reduce((a,b)=>a+b,0)/margins.length:0;
+
+  const stageData = PIPELINE_STAGES.map(s=>({stage:s,count:leads.filter(l=>l.stage===s).length,val:leads.filter(l=>l.stage===s).reduce((a,l)=>a+l.value,0)}));
+
+  return <div className="content">
+    <div className="grid-4 mb-20">
+      <div className="metric-card"><div className="metric-label">Pipeline Value</div><div className="metric-value">{fmt(pipelineVal)}</div><div className="metric-sub text-blue">▲ {active.length} open leads</div></div>
+      <div className="metric-card"><div className="metric-label">Won YTD</div><div className="metric-value">{fmt(wonVal)}</div><div className="metric-sub text-green">✓ {won.length} jobs closed</div></div>
+      <div className="metric-card"><div className="metric-label">Collected</div><div className="metric-value">{fmt(collected)}</div><div className="metric-sub text-muted">{overdue.length} overdue invoices</div></div>
+      <div className="metric-card"><div className="metric-label">Avg Margin</div><div className="metric-value">{pct(avgMargin)}</div><div className="metric-sub" style={{color:avgMargin>30?'var(--green)':'var(--yellow)'}}>Target: 30%+</div></div>
+    </div>
+
+    <div style={{display:'grid',gridTemplateColumns:'1fr 340px',gap:18,marginBottom:20}}>
+      <div className="card">
+        <div className="card-title"><div className="card-title-text">Pipeline by Stage</div><button className="btn btn-ghost btn-sm" onClick={()=>setView('pipeline')}>View Pipeline →</button></div>
+        {stageData.filter(s=>!['Won','Lost'].includes(s.stage)).map(s=>(
+          <div key={s.stage} style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
+            <div style={{width:130,fontSize:12,color:'var(--text2)',flexShrink:0}}>{s.stage}</div>
+            <ProgressBar value={s.count} max={Math.max(...stageData.map(x=>x.count),1)} color={STAGE_COLORS[s.stage]}/>
+            <div style={{width:50,textAlign:'right',fontSize:12,fontFamily:'var(--mono)',color:'var(--text3)',flexShrink:0}}>{s.count}</div>
+            <div style={{width:70,textAlign:'right',fontSize:11,fontFamily:'var(--mono)',color:'var(--text4)',flexShrink:0}}>{fmt(s.val)}</div>
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <div className="card-title">Recent Activity</div>
+        <div>
+          {leads.slice(-5).reverse().map(l=>(
+            <div key={l.id} className="activity-item">
+              <div className="activity-dot" style={{background:STAGE_COLORS[l.stage]||'var(--text3)'}}/>
+              <div>
+                <div className="activity-text"><strong>{l.name}</strong> — {l.stage}</div>
+                <div style={{display:'flex',gap:8,alignItems:'center',marginTop:2}}>
+                  <span className="activity-time">{ago(l.createdAt)}</span>
+                  <span style={{fontSize:11,fontFamily:'var(--mono)',color:'var(--accent-l)'}}>{fmt(l.value)}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}}>
+      <div className="card">
+        <div className="card-title"><div className="card-title-text">Job Profitability</div><button className="btn btn-ghost btn-sm" onClick={()=>setView('jobcost')}>Full Report →</button></div>
+        <table className="tbl">
+          <thead><tr><th>Job</th><th>Revenue</th><th>Margin</th><th>Status</th></tr></thead>
+          <tbody>{jobs.map(j=>{const cost=j.actualMaterial+j.actualLabor+j.actualSub;const gp=j.revenue-cost;const m=j.revenue>0?gp/j.revenue*100:0;return(
+            <tr key={j.id}><td className="fw-5">{j.name}</td><td className="tbl-num">{fmt(j.revenue)}</td><td className="tbl-num" style={{color:m>30?'var(--green)':m>20?'var(--yellow)':'var(--red)'}}>{pct(m)}</td><td><Pill color={j.status==='Completed'?'green':j.status==='Active'?'blue':'gray'}>{j.status}</Pill></td></tr>
+          );})}
+          </tbody>
+        </table>
+      </div>
+      <div className="card">
+        <div className="card-title"><div className="card-title-text">Invoice Summary</div><button className="btn btn-ghost btn-sm" onClick={()=>setView('invoicing')}>View All →</button></div>
+        <table className="tbl">
+          <thead><tr><th>Invoice</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>{invoices.slice(0,5).map(i=>(
+            <tr key={i.id}><td><div className="fw-5" style={{fontSize:12}}>{i.number}</div><div style={{fontSize:11,color:'var(--text3)'}}>{i.title.split('—')[0]}</div></td>
+            <td className="tbl-num">{fmt(i.amount)}</td>
+            <td><Pill color={i.status==='Paid'?'green':i.status==='Overdue'?'red':i.status==='Partial'?'yellow':'gray'}>{i.status}</Pill></td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODULE: CRM / LEAD MANAGEMENT
+   ════════════════════════════════════════════════════════════ */
+function CRM({leads,setLeads,comms,setComms,setView}){
+  const [search,setSearch]=useState('');
+  const [filterService,setFilterService]=useState('');
+  const [filterRep,setFilterRep]=useState('');
+  const [filterStage,setFilterStage]=useState('');
+  const [modalLead,setModalLead]=useState(null);
+  const [addModal,setAddModal]=useState(false);
+  const [commModal,setCommModal]=useState(null);
+
+  const filtered = leads.filter(l=>{
+    if(search && !l.name.toLowerCase().includes(search.toLowerCase()) && !l.address.toLowerCase().includes(search.toLowerCase())) return false;
+    if(filterService && l.serviceType!==filterService) return false;
+    if(filterRep && l.rep!==filterRep) return false;
+    if(filterStage && l.stage!==filterStage) return false;
+    return true;
+  });
+
+  function saveLead(data){
+    if(data.id) setLeads(prev=>prev.map(l=>l.id===data.id?data:l));
+    else setLeads(prev=>[...prev,{...data,id:genId(),createdAt:new Date().toISOString(),tags:[]}]);
+  }
+
+  function addComm(leadId,comm){
+    setComms(prev=>({...prev,[leadId]:[...(prev[leadId]||[]),{...comm,id:genId(),date:new Date().toISOString()}]}));
+  }
+
+  return <div className="content">
+    <div className="filters">
+      <input className="filter-input" placeholder="🔍  Search leads..." value={search} onChange={e=>setSearch(e.target.value)}/>
+      <select className="filter-select form-select" style={{width:'auto'}} value={filterService} onChange={e=>setFilterService(e.target.value)}>
+        <option value="">All Services</option>{SERVICE_TYPES.map(s=><option key={s}>{s}</option>)}
+      </select>
+      <select className="filter-select form-select" style={{width:'auto'}} value={filterRep} onChange={e=>setFilterRep(e.target.value)}>
+        <option value="">All Reps</option>{REPS.map(r=><option key={r}>{r}</option>)}
+      </select>
+      <select className="filter-select form-select" style={{width:'auto'}} value={filterStage} onChange={e=>setFilterStage(e.target.value)}>
+        <option value="">All Stages</option>{PIPELINE_STAGES.map(s=><option key={s}>{s}</option>)}
+      </select>
+      <span style={{fontSize:12,color:'var(--text3)',marginLeft:'auto'}}>{filtered.length} leads</span>
+    </div>
+
+    <div className="card" style={{padding:0,overflow:'hidden'}}>
+      <table className="tbl">
+        <thead><tr><th>Lead / Client</th><th>Service</th><th>Source</th><th>Rep</th><th>Stage</th><th>Value</th><th>Created</th><th></th></tr></thead>
+        <tbody>{filtered.map(l=>(
+          <tr key={l.id} onClick={()=>setModalLead(l)}>
+            <td><div className="fw-5">{l.name}</div><div style={{fontSize:11,color:'var(--text3)'}}>{l.address}</div></td>
+            <td><span style={{fontSize:11,background:'var(--surface)',padding:'2px 8px',borderRadius:10,color:'var(--text2)'}}>{l.serviceType}</span></td>
+            <td style={{fontSize:12,color:'var(--text3)'}}>{l.leadSource}</td>
+            <td style={{fontSize:12}}>{l.rep}</td>
+            <td><Pill color={STAGE_COLORS[l.stage]==='#3dc98a'?'green':STAGE_COLORS[l.stage]==='#e05050'?'red':'gray'}>{l.stage}</Pill></td>
+            <td className="tbl-num text-accent">{fmt(l.value)}</td>
+            <td style={{fontSize:11,color:'var(--text4)',fontFamily:'var(--mono)'}}>{ago(l.createdAt)}</td>
+            <td onClick={e=>e.stopPropagation()}><button className="btn btn-ghost btn-xs" onClick={()=>setCommModal(l)}>+ Note</button></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+
+    {modalLead && <LeadDetailModal lead={modalLead} comms={comms[modalLead.id]||[]} onSave={data=>{saveLead(data);setModalLead(data);}} onClose={()=>setModalLead(null)} onAddComm={(c)=>addComm(modalLead.id,c)} setView={setView}/>}
+    {addModal && <LeadFormModal onSave={data=>{saveLead(data);setAddModal(false);}} onClose={()=>setAddModal(false)}/>}
+    {commModal && <AddCommModal onSave={c=>{addComm(commModal.id,c);setCommModal(null);}} onClose={()=>setCommModal(null)} leadName={commModal.name}/>}
+  </div>;
+}
+
+function LeadDetailModal({lead,comms,onSave,onClose,onAddComm,setView}){
+  const [tab,setTab]=useState('details');
+  const [edit,setEdit]=useState({...lead});
+  const [addComm,setAddComm]=useState(false);
+
+  return <Modal title={lead.name} size="lg" onClose={onClose} footer={
+    <><button className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary" onClick={()=>{onSave(edit);onClose();}}>Save Changes</button></>
+  }>
+    <div className="tabs" style={{marginBottom:16}}>
+      {['details','communication','activity'].map(t=><button key={t} className={`tab-btn ${tab===t?'active':''}`} onClick={()=>setTab(t)} style={{textTransform:'capitalize'}}>{t}</button>)}
+    </div>
+
+    {tab==='details' && <div>
+      <div className="form-row form-row-3 mb-12">
+        <FormField label="First Name"><input className="form-input" value={edit.firstName||''} onChange={e=>setEdit({...edit,firstName:e.target.value})}/></FormField>
+        <FormField label="Last Name"><input className="form-input" value={edit.lastName||''} onChange={e=>setEdit({...edit,lastName:e.target.value})}/></FormField>
+        <FormField label="Phone"><input className="form-input" value={edit.phone||''} onChange={e=>setEdit({...edit,phone:e.target.value})}/></FormField>
+      </div>
+      <div className="form-row form-row-2 mb-12">
+        <FormField label="Email"><input className="form-input" value={edit.email||''} onChange={e=>setEdit({...edit,email:e.target.value})}/></FormField>
+        <FormField label="Job Value ($)"><input className="form-input" type="number" value={edit.value||''} onChange={e=>setEdit({...edit,value:parseFloat(e.target.value)||0})}/></FormField>
+      </div>
+      <FormField label="Address"><input className="form-input" value={edit.address||''} onChange={e=>setEdit({...edit,address:e.target.value})}/></FormField>
+      <div className="form-row form-row-3 mb-12">
+        <FormField label="Service Type"><select className="form-select" value={edit.serviceType} onChange={e=>setEdit({...edit,serviceType:e.target.value})}>{SERVICE_TYPES.map(s=><option key={s}>{s}</option>)}</select></FormField>
+        <FormField label="Lead Source"><select className="form-select" value={edit.leadSource} onChange={e=>setEdit({...edit,leadSource:e.target.value})}>{LEAD_SOURCES.map(s=><option key={s}>{s}</option>)}</select></FormField>
+        <FormField label="Assigned Rep"><select className="form-select" value={edit.rep} onChange={e=>setEdit({...edit,rep:e.target.value})}>{REPS.map(r=><option key={r}>{r}</option>)}</select></FormField>
+      </div>
+      <div className="form-row form-row-2 mb-12">
+        <FormField label="Stage"><select className="form-select" value={edit.stage} onChange={e=>setEdit({...edit,stage:e.target.value})}>{PIPELINE_STAGES.map(s=><option key={s}>{s}</option>)}</select></FormField>
+        <FormField label="Status"><input className="form-input" value={edit.status||''} onChange={e=>setEdit({...edit,status:e.target.value})}/></FormField>
+      </div>
+      <FormField label="Internal Notes"><textarea className="form-textarea" value={edit.notes||''} onChange={e=>setEdit({...edit,notes:e.target.value})}/></FormField>
+    </div>}
+
+    {tab==='communication' && <div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
+        <div className="section-label">Communication History</div>
+        <button className="btn btn-primary btn-sm" onClick={()=>setAddComm(true)}>+ Log Activity</button>
+      </div>
+      {comms.length===0 && <div style={{textAlign:'center',padding:30,color:'var(--text3)',fontSize:13}}>No communications yet</div>}
+      {comms.slice().reverse().map(c=>(
+        <div key={c.id} className={`comm-item ${c.type}`}>
+          <div className="comm-type" style={{color:c.type==='email'?'var(--blue)':c.type==='sms'?'var(--green)':c.type==='call'?'var(--purple)':'var(--text3)'}}>{c.type.toUpperCase()} {c.direction==='in'?'← Incoming':c.direction==='internal'?'🔒 Internal':''}</div>
+          {c.subject && <div style={{fontSize:12.5,fontWeight:500,color:'var(--text)',marginBottom:3}}>{c.subject}</div>}
+          <div className="comm-body">{c.body}</div>
+          <div className="comm-meta">{new Date(c.date).toLocaleString()}</div>
+        </div>
+      ))}
+      {addComm && <AddCommModal onSave={c=>{onAddComm(c);setAddComm(false);}} onClose={()=>setAddComm(false)} leadName={lead.name} inline/>}
+    </div>}
+
+    {tab==='activity' && <div>
+      <div style={{textAlign:'center',padding:30,color:'var(--text3)',fontSize:13}}>Automation activity will appear here once campaigns are connected.</div>
+    </div>}
+  </Modal>;
+}
+
+function LeadFormModal({onSave,onClose,initial}){
+  const [form,setForm]=useState(initial||{name:'',firstName:'',lastName:'',phone:'',email:'',address:'',serviceType:'Roofing',leadSource:'Website',rep:REPS[0],stage:'New Lead',value:'',notes:''});
+  return <Modal title="Add New Lead" size="md" onClose={onClose} footer={
+    <><button className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary" onClick={()=>onSave({...form,value:parseFloat(form.value)||0})}>Create Lead</button></>
+  }>
+    <div className="form-row form-row-2 mb-12">
+      <FormField label="First Name"><input className="form-input" value={form.firstName} onChange={e=>setForm({...form,firstName:e.target.value,name:e.target.value+' '+form.lastName})}/></FormField>
+      <FormField label="Last Name"><input className="form-input" value={form.lastName} onChange={e=>setForm({...form,lastName:e.target.value,name:form.firstName+' '+e.target.value})}/></FormField>
+    </div>
+    <div className="form-row form-row-2 mb-12">
+      <FormField label="Phone"><input className="form-input" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></FormField>
+      <FormField label="Email"><input className="form-input" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></FormField>
+    </div>
+    <FormField label="Address"><input className="form-input" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></FormField>
+    <div className="form-row form-row-3 mb-12">
+      <FormField label="Service"><select className="form-select" value={form.serviceType} onChange={e=>setForm({...form,serviceType:e.target.value})}>{SERVICE_TYPES.map(s=><option key={s}>{s}</option>)}</select></FormField>
+      <FormField label="Source"><select className="form-select" value={form.leadSource} onChange={e=>setForm({...form,leadSource:e.target.value})}>{LEAD_SOURCES.map(s=><option key={s}>{s}</option>)}</select></FormField>
+      <FormField label="Rep"><select className="form-select" value={form.rep} onChange={e=>setForm({...form,rep:e.target.value})}>{REPS.map(r=><option key={r}>{r}</option>)}</select></FormField>
+    </div>
+    <div className="form-row form-row-2">
+      <FormField label="Est. Value ($)"><input className="form-input" type="number" value={form.value} onChange={e=>setForm({...form,value:e.target.value})}/></FormField>
+      <FormField label="Stage"><select className="form-select" value={form.stage} onChange={e=>setForm({...form,stage:e.target.value})}>{PIPELINE_STAGES.map(s=><option key={s}>{s}</option>)}</select></FormField>
+    </div>
+    <FormField label="Notes"><textarea className="form-textarea" value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})}/></FormField>
+  </Modal>;
+}
+
+function AddCommModal({onSave,onClose,leadName,inline}){
+  const [form,setForm]=useState({type:'note',body:'',subject:''});
+  const content = <div>
+    <div className="form-row form-row-2 mb-12">
+      <FormField label="Type"><select className="form-select" value={form.type} onChange={e=>setForm({...form,type:e.target.value})}>
+        <option value="note">Internal Note</option><option value="email">Email</option><option value="sms">SMS</option><option value="call">Call Log</option>
+      </select></FormField>
+      {form.type==='email'&&<FormField label="Subject"><input className="form-input" value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})}/></FormField>}
+    </div>
+    <FormField label="Content"><textarea className="form-textarea" value={form.body} onChange={e=>setForm({...form,body:e.target.value})} placeholder="Enter details..."/></FormField>
+    <div style={{display:'flex',gap:8,justifyContent:'flex-end',marginTop:12}}>
+      <button className="btn btn-ghost btn-sm" onClick={onClose}>Cancel</button>
+      <button className="btn btn-primary btn-sm" onClick={()=>onSave({...form,direction:form.type==='note'?'internal':'out'})}>Log Activity</button>
+    </div>
+  </div>;
+  if(inline) return <div style={{background:'var(--surface)',borderRadius:'var(--r)',padding:14,marginTop:12}}>{content}</div>;
+  return <Modal title={`Log Activity — ${leadName}`} size="sm" onClose={onClose}>{content}</Modal>;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODULE: PIPELINE / KANBAN
+   ════════════════════════════════════════════════════════════ */
+function Pipeline({leads,setLeads}){
+  const [filterRep,setFilterRep]=useState('');
+  const [filterService,setFilterService]=useState('');
+  const [filterSource,setFilterSource]=useState('');
+  const [dragId,setDragId]=useState(null);
+  const [dragOver,setDragOver]=useState(null);
+  const [selectedLead,setSelectedLead]=useState(null);
+
+  const filtered = leads.filter(l=>{
+    if(filterRep && l.rep!==filterRep) return false;
+    if(filterService && l.serviceType!==filterService) return false;
+    if(filterSource && l.leadSource!==filterSource) return false;
+    return true;
+  });
+
+  function handleDrop(stage){
+    if(!dragId) return;
+    setLeads(prev=>prev.map(l=>l.id===dragId?{...l,stage}:l));
+    setDragId(null);setDragOver(null);
+  }
+
+  return <div style={{display:'flex',flexDirection:'column',height:'100%',overflow:'hidden'}}>
+    <div style={{padding:'14px 24px',borderBottom:'1px solid var(--border)',background:'var(--bg2)',display:'flex',gap:8,alignItems:'center',flexShrink:0,flexWrap:'wrap'}}>
+      <select className="filter-select form-select" style={{width:'auto'}} value={filterRep} onChange={e=>setFilterRep(e.target.value)}>
+        <option value="">All Reps</option>{REPS.map(r=><option key={r}>{r}</option>)}
+      </select>
+      <select className="filter-select form-select" style={{width:'auto'}} value={filterService} onChange={e=>setFilterService(e.target.value)}>
+        <option value="">All Services</option>{SERVICE_TYPES.map(s=><option key={s}>{s}</option>)}
+      </select>
+      <select className="filter-select form-select" style={{width:'auto'}} value={filterSource} onChange={e=>setFilterSource(e.target.value)}>
+        <option value="">All Sources</option>{LEAD_SOURCES.map(s=><option key={s}>{s}</option>)}
+      </select>
+      <div style={{marginLeft:'auto',display:'flex',gap:16}}>
+        {['Won','Lost'].map(s=>{const c=filtered.filter(l=>l.stage===s).length;return c>0&&<span key={s} style={{fontSize:12,color:'var(--text3)'}}>{s}: <strong style={{color:'var(--text)'}}>{c}</strong></span>;})}
+      </div>
+    </div>
+    <div style={{flex:1,overflow:'auto',padding:20}}>
+      <div className="kanban-wrapper">
+        {PIPELINE_STAGES.map(stage=>{
+          const cols = filtered.filter(l=>l.stage===stage);
+          const stageVal = cols.reduce((s,l)=>s+l.value,0);
+          return <div key={stage} className="kanban-col">
+            <div className="col-head">
+              <div><div className="col-name"><span className="col-dot" style={{background:STAGE_COLORS[stage]}}/>{stage}</div><div className="col-value">{fmt(stageVal)}</div></div>
+              <span className="col-count-badge">{cols.length}</span>
+            </div>
+            <div className="kanban-col-body deal-cards" onDragOver={e=>{e.preventDefault();setDragOver(stage);}} onDrop={()=>handleDrop(stage)} style={{background:dragOver===stage?'rgba(224,123,58,0.05)':'transparent',borderRadius:'var(--r)',transition:'background 0.15s'}}>
+              {cols.map(l=>(
+                <div key={l.id} className={`deal-card ${dragId===l.id?'dragging':''}`} draggable onDragStart={()=>setDragId(l.id)} onDragEnd={()=>{setDragId(null);setDragOver(null);}} onClick={()=>setSelectedLead(l)}>
+                  <div className="deal-name">{l.name}</div>
+                  <div className="deal-addr">{l.address}</div>
+                  <div className="deal-foot">
+                    <div><div className="deal-val">{fmt(l.value)}</div><div style={{fontSize:9.5,color:'var(--text4)',marginTop:1,fontFamily:'var(--mono)'}}>{l.serviceType}</div></div>
+                    <div style={{textAlign:'right'}}><div className="deal-age">{ago(l.createdAt)}</div><div style={{fontSize:9.5,color:'var(--text4)',marginTop:1}}>{l.rep.split(' ')[0]}</div></div>
+                  </div>
+                </div>
+              ))}
+              {cols.length===0 && <div className={`drop-zone ${dragOver===stage?'over':''}`}>Drop here</div>}
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>
+    {selectedLead && <LeadDetailModal lead={selectedLead} comms={[]} onSave={data=>setLeads(prev=>prev.map(l=>l.id===data.id?data:l))} onClose={()=>setSelectedLead(null)} onAddComm={()=>{}} setView={()=>{}}/>}
+  </div>;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODULE: ESTIMATING
+   ════════════════════════════════════════════════════════════ */
+function calcLine(li){
+  const labor = (li.laborCost||0)*li.qty;
+  const material = (li.materialCost||0)*li.qty;
+  const cost = labor+material;
+  const markup = li.markup||0;
+  const sellPrice = cost*(1+markup/100);
+  const margin = sellPrice>0?(sellPrice-cost)/sellPrice*100:0;
+  return {labor,material,cost,sellPrice,margin};
+}
+
+function Estimating({leads,estimates,setEstimates}){
+  const [selEst,setSelEst]=useState(estimates[0]||null);
+  const [tab,setTab]=useState('builder');
+  const [newEstModal,setNewEstModal]=useState(false);
+  const [vis,setVis]=useState(selEst?.visibilitySettings||{});
+
+  function updateEst(fn){ setEstimates(prev=>{const next=prev.map(e=>e.id===selEst.id?fn(e):e);setSelEst(next.find(e=>e.id===selEst?.id));return next;}); }
+  function updateLine(id,field,val){ updateEst(e=>({...e,lineItems:e.lineItems.map(li=>li.id===id?{...li,[field]:field==='qty'||field==='laborCost'||field==='materialCost'||field==='markup'?parseFloat(val)||0:val}:li)})); }
+  function addLine(){ updateEst(e=>({...e,lineItems:[...e.lineItems,{id:genId(),name:'New Item',desc:'',unit:'Per Square',qty:1,laborCost:0,materialCost:0,markup:e.globalMarkup||35,taxable:true,notes:'',visible:true}]})); }
+  function removeLine(id){ updateEst(e=>({...e,lineItems:e.lineItems.filter(li=>li.id!==id)})); }
+  function toggleVis(id){ updateEst(e=>({...e,lineItems:e.lineItems.map(li=>li.id===id?{...li,visible:!li.visible}:li)})); }
+  function toggleField(field){ const v={...vis,[field]:!vis[field]};setVis(v);updateEst(e=>({...e,visibilitySettings:v})); }
+  function applyGlobalMarkup(m){ updateEst(e=>({...e,globalMarkup:m,lineItems:e.lineItems.map(li=>({...li,markup:m}))})); }
+
+  const totals = useMemo(()=>{
+    if(!selEst) return {};
+    let matCost=0,labCost=0,totalSell=0;
+    selEst.lineItems.forEach(li=>{const c=calcLine(li);matCost+=c.material;labCost+=c.labor;totalSell+=c.sellPrice;});
+    const totalCost=matCost+labCost;const gp=totalSell-totalCost;const margin=totalSell>0?gp/totalSell*100:0;
+    return {matCost,labCost,totalCost,totalSell,gp,margin};
+  },[selEst]);
+
+  const lead = selEst ? leads.find(l=>l.id===selEst.leadId) : null;
+  const sqFt = lead && selEst ? selEst.lineItems.filter(li=>li.unit==='Per Square').reduce((s,li)=>s+li.qty,0)*100 : 0;
+
+  return <div style={{display:'flex',height:'100%',overflow:'hidden'}}>
+    <div style={{width:230,borderRight:'1px solid var(--border)',background:'var(--bg2)',padding:14,flexShrink:0,overflow:'auto'}}>
+      <div className="section-label mb-10">Estimates</div>
+      {estimates.map(e=>(
+        <div key={e.id} onClick={()=>setSelEst(e)} style={{padding:'10px 12px',borderRadius:'var(--r)',cursor:'pointer',marginBottom:6,background:selEst?.id===e.id?'var(--accent-glow)':'var(--surface)',border:`1px solid ${selEst?.id===e.id?'rgba(224,123,58,0.25)':'var(--border)'}`,transition:'all 0.15s'}}>
+          <div style={{fontSize:12,fontWeight:600,color:selEst?.id===e.id?'var(--accent)':'var(--text)',marginBottom:2}}>{e.number}</div>
+          <div style={{fontSize:11,color:'var(--text3)'}}>{e.title.split('—')[0]}</div>
+          <div style={{fontSize:11,fontFamily:'var(--mono)',color:'var(--accent-l)',marginTop:4}}>{fmt(calcLine({qty:1,laborCost:Object.values(e.lineItems||{}).reduce((s,li)=>s+li.laborCost*li.qty,0),materialCost:Object.values(e.lineItems||{}).reduce((s,li)=>s+li.materialCost*li.qty,0),markup:e.globalMarkup||0}).sellPrice)}</div>
+        </div>
+      ))}
+      <button className="btn btn-ghost btn-sm w-full mt-12" onClick={()=>setNewEstModal(true)} style={{marginTop:10}}>+ New Estimate</button>
+    </div>
+
+    {selEst ? <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden'}}>
+      <div style={{padding:'12px 20px',borderBottom:'1px solid var(--border)',background:'var(--bg2)',display:'flex',alignItems:'center',gap:10,flexShrink:0}}>
+        <div>
+          <div style={{fontSize:14,fontWeight:600,color:'var(--text)'}}>{selEst.number} — {selEst.title}</div>
+          {lead && <div style={{fontSize:11,color:'var(--text3)'}}>{lead.address} · {sqFt>0?sqFt+' sq ft':'—'}</div>}
+        </div>
+        <div style={{marginLeft:'auto',display:'flex',gap:8}}>
+          <Pill color={selEst.status==='Sent'?'blue':selEst.status==='Approved'?'green':'gray'}>{selEst.status}</Pill>
+          <button className="btn btn-ghost btn-sm">Export PDF</button>
+          <button className="btn btn-primary btn-sm">Send to Client</button>
+        </div>
+      </div>
+      <div className="tabs" style={{margin:'14px 20px 0',marginBottom:0}}>
+        {['builder','preview','profitability'].map(t=><button key={t} className={`tab-btn ${tab===t?'active':''}`} onClick={()=>setTab(t)} style={{textTransform:'capitalize'}}>{t}</button>)}
+      </div>
+
+      <div style={{flex:1,overflow:'auto',padding:20}}>
+        {tab==='builder' && <EstimateBuilder est={selEst} totals={totals} vis={vis} onUpdateLine={updateLine} onAddLine={addLine} onRemoveLine={removeLine} onToggleVis={toggleVis} onToggleField={toggleField} onGlobalMarkup={applyGlobalMarkup}/>}
+        {tab==='preview' && <EstimatePreview est={selEst} lead={lead} totals={totals} vis={vis}/>}
+        {tab==='profitability' && <EstimateProfitability est={selEst} totals={totals}/>}
+      </div>
+    </div> : <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text3)'}}>Select an estimate or create a new one</div>}
+
+    {newEstModal && <Modal title="New Estimate" size="sm" onClose={()=>setNewEstModal(false)} footer={<button className="btn btn-primary" onClick={()=>setNewEstModal(false)}>Create</button>}>
+      <FormField label="Select Lead"><select className="form-select">{leads.map(l=><option key={l.id}>{l.name}</option>)}</select></FormField>
+      <FormField label="Title"><input className="form-input" placeholder="e.g. Full Roof Replacement"/></FormField>
+    </Modal>}
+  </div>;
+}
+
+function EstimateBuilder({est,totals,vis,onUpdateLine,onAddLine,onRemoveLine,onToggleVis,onToggleField,onGlobalMarkup}){
+  return <div style={{display:'grid',gridTemplateColumns:'1fr 280px',gap:16}}>
+    <div>
+      <div style={{overflowX:'auto'}}>
+        <table className="est-tbl">
+          <thead><tr>
+            <th style={{width:130}}>Name</th><th style={{width:160}}>Description</th><th style={{width:90}}>Unit</th>
+            <th style={{width:55}}>Qty</th><th style={{width:75}}>Labor $</th><th style={{width:75}}>Material $</th>
+            <th style={{width:55}}>Mkup%</th><th style={{width:75}}>Sell</th><th style={{width:55}}>Margin</th>
+            <th style={{width:55}}>Tax</th><th style={{width:40}}>Vis</th><th style={{width:24}}></th>
+          </tr></thead>
+          <tbody>{est.lineItems.map(li=>{
+            const c=calcLine(li);
+            return <tr key={li.id} style={{background:!li.visible?'rgba(255,255,255,0.01)':'transparent'}}>
+              <td><input className="est-inp est-inp-wide" value={li.name} onChange={e=>onUpdateLine(li.id,'name',e.target.value)}/></td>
+              <td><input className="est-inp est-inp-wide" value={li.desc} onChange={e=>onUpdateLine(li.id,'desc',e.target.value)}/></td>
+              <td><select className="est-inp" style={{width:90}} value={li.unit} onChange={e=>onUpdateLine(li.id,'unit',e.target.value)}>{UNIT_TYPES.map(u=><option key={u}>{u}</option>)}</select></td>
+              <td><input className="est-inp" type="number" value={li.qty} onChange={e=>onUpdateLine(li.id,'qty',e.target.value)}/></td>
+              <td><input className="est-inp" type="number" value={li.laborCost} onChange={e=>onUpdateLine(li.id,'laborCost',e.target.value)}/></td>
+              <td><input className="est-inp" type="number" value={li.materialCost} onChange={e=>onUpdateLine(li.id,'materialCost',e.target.value)}/></td>
+              <td><input className="est-inp" type="number" value={li.markup} onChange={e=>onUpdateLine(li.id,'markup',e.target.value)}/></td>
+              <td><span style={{fontFamily:'var(--mono)',fontSize:12,color:'var(--accent-l)'}}>{fmt(c.sellPrice)}</span></td>
+              <td><span style={{fontFamily:'var(--mono)',fontSize:12,color:c.margin>30?'var(--green)':c.margin>15?'var(--yellow)':'var(--red)'}}>{pct(c.margin)}</span></td>
+              <td style={{textAlign:'center'}}><input type="checkbox" checked={li.taxable} onChange={e=>onUpdateLine(li.id,'taxable',e.target.checked)}/></td>
+              <td><button className={`vis-toggle ${li.visible?'on':'off'}`} onClick={()=>onToggleVis(li.id)} title={li.visible?'Visible to customer':'Hidden from customer'}>{li.visible?'👁':'—'}</button></td>
+              <td><button style={{background:'none',border:'none',color:'var(--text4)',cursor:'pointer',fontSize:15,padding:2}} onClick={()=>onRemoveLine(li.id)}>×</button></td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+      <div style={{marginTop:10,display:'flex',gap:8,alignItems:'center'}}>
+        <button className="btn btn-ghost btn-sm" onClick={onAddLine}>+ Add Line Item</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onAddLine('labor')}>+ Labor</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onAddLine('material')}>+ Material</button>
+      </div>
+      <div className="divider"/>
+      <FormField label="Estimate Notes (Internal)"><textarea className="form-textarea" style={{minHeight:60}} defaultValue={est.notes} placeholder="Internal notes — not shown to customer"/></FormField>
+    </div>
+    <div>
+      <div className="card card-sm mb-12">
+        <div className="section-label mb-10">Global Markup</div>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:8}}>
+          <input type="range" min="0" max="100" value={est.globalMarkup||35} onChange={e=>onGlobalMarkup(parseInt(e.target.value))} style={{flex:1,accentColor:'var(--accent)'}}/>
+          <span style={{fontFamily:'var(--mono)',fontSize:13,color:'var(--accent)',width:32}}>{est.globalMarkup||35}%</span>
+        </div>
+        <div className="profit-box">
+          <div className="p-row"><span className="p-lbl">Material Cost</span><span className="p-val">{fmt(totals.matCost)}</span></div>
+          <div className="p-row"><span className="p-lbl">Labor Cost</span><span className="p-val">{fmt(totals.labCost)}</span></div>
+          <div className="p-divider"/>
+          <div className="p-row"><span className="p-lbl">Total Cost</span><span className="p-val">{fmt(totals.totalCost)}</span></div>
+          <div className="p-row"><span className="p-lbl">Sell Price</span><span className="p-val">{fmt(totals.totalSell)}</span></div>
+          <div className="p-divider"/>
+          <div className="p-row p-total"><span className="p-lbl">Gross Profit</span><span className="p-val">{fmt(totals.gp)}</span></div>
+          <div className="p-row"><span className="p-lbl">Margin</span><span className="p-val" style={{color:totals.margin>30?'var(--green)':totals.margin>20?'var(--yellow)':'var(--red)'}}>{pct(totals.margin)}</span></div>
+        </div>
+      </div>
+      <div className="card card-sm">
+        <div className="section-label mb-10">Customer Visibility</div>
+        <div style={{fontSize:11.5,color:'var(--text3)',marginBottom:10}}>Toggle what customers can see in their proposal</div>
+        {[['laborCost','Show Labor Cost'],['materialCost','Show Material Cost'],['costPerSq','Show Cost Per Square'],['markup','Show Markup %'],['margin','Show Margin %'],['internalNotes','Show Internal Notes']].map(([k,lbl])=>(
+          <div key={k} style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+            <span style={{fontSize:12.5,color:'var(--text2)'}}>{lbl}</span>
+            <Toggle on={vis[k]} onChange={()=>onToggleField(k)}/>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>;
+}
+
+function EstimatePreview({est,lead,totals,vis}){
+  const visibleLines = est.lineItems.filter(li=>li.visible);
+  return <div className="proposal">
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:28}}>
+      <div>
+        <h1>Roofing <span className="proposal-accent">Estimate</span></h1>
+        <div style={{color:'#666',fontSize:13,marginTop:4}}>{est.number} · {new Date().toLocaleDateString()}</div>
+      </div>
+      <div style={{textAlign:'right',fontSize:13,color:'#333'}}>
+        <div style={{fontFamily:'Syne',fontWeight:700,fontSize:16,color:'#0c0e14'}}>RoofPro LLC</div>
+        <div style={{color:'#666'}}>South Jordan, UT</div>
+        <div style={{color:'#e07b3a'}}>roofpro.com</div>
+      </div>
+    </div>
+
+    {lead && <div style={{background:'#f8f8fb',borderRadius:8,padding:'14px 18px',marginBottom:24,fontSize:13}}>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+        <div><div style={{color:'#999',fontSize:10,fontWeight:600,letterSpacing:'0.5px',textTransform:'uppercase',marginBottom:2}}>Prepared For</div><div style={{fontWeight:600,color:'#0c0e14'}}>{lead.name}</div><div style={{color:'#666'}}>{lead.address}</div></div>
+        <div><div style={{color:'#999',fontSize:10,fontWeight:600,letterSpacing:'0.5px',textTransform:'uppercase',marginBottom:2}}>Project</div><div style={{fontWeight:600,color:'#0c0e14'}}>{lead.serviceType} Services</div><div style={{color:'#666'}}>Valid 30 days from issue</div></div>
+      </div>
+    </div>}
+
+    <table className="proposal">
+      <thead><tr>
+        <th>Description</th><th>Unit</th><th>Qty</th>
+        {vis.materialCost && <th>Material</th>}
+        {vis.laborCost && <th>Labor</th>}
+        <th style={{textAlign:'right'}}>Total</th>
+      </tr></thead>
+      <tbody>{visibleLines.map(li=>{const c=calcLine(li);return(
+        <tr key={li.id}>
+          <td><div style={{fontWeight:500,color:'#1a1a2e'}}>{li.name}</div><div style={{color:'#888',fontSize:11,marginTop:2}}>{li.desc}</div></td>
+          <td style={{color:'#666'}}>{li.unit}</td><td style={{color:'#666'}}>{li.qty}</td>
+          {vis.materialCost && <td style={{fontFamily:'monospace'}}>${li.materialCost.toFixed(2)}</td>}
+          {vis.laborCost && <td style={{fontFamily:'monospace'}}>${li.laborCost.toFixed(2)}</td>}
+          <td style={{textAlign:'right',fontFamily:'monospace',fontWeight:600,color:'#1a1a2e'}}>{fmt(c.sellPrice)}</td>
+        </tr>
+      );})}
+      </tbody>
+    </table>
+
+    <div className="proposal-total" style={{marginTop:20}}>
+      <div style={{display:'flex',justifyContent:'space-between',fontSize:13,opacity:0.7,marginBottom:6}}><span>Subtotal</span><span style={{fontFamily:'monospace'}}>{fmt(totals.totalSell)}</span></div>
+      <div style={{display:'flex',justifyContent:'space-between',fontSize:13,opacity:0.7,marginBottom:12}}><span>Tax</span><span style={{fontFamily:'monospace'}}>$0</span></div>
+      <div style={{display:'flex',justifyContent:'space-between',fontSize:20,fontWeight:700}}><span>Total</span><span style={{color:'#f0985a',fontFamily:'monospace'}}>{fmt(totals.totalSell)}</span></div>
+      {vis.costPerSq && <div style={{marginTop:8,fontSize:11,opacity:0.5}}>Cost per square: {fmt(totals.totalSell/Math.max(1,est.lineItems.filter(li=>li.unit==='Per Square').reduce((s,li)=>s+li.qty,0)))}</div>}
+    </div>
+
+    <div style={{marginTop:20,fontSize:12,color:'#888',lineHeight:1.8}}>
+      <strong style={{color:'#333'}}>Warranty:</strong> 10-year labor warranty · Manufacturer materials warranty<br/>
+      <strong style={{color:'#333'}}>Payment:</strong> 50% deposit upon contract signing · 50% upon completion
+    </div>
+  </div>;
+}
+
+function EstimateProfitability({est,totals}){
+  return <div style={{maxWidth:640}}>
+    <div className="grid-2 mb-20">
+      <div className="metric-card"><div className="metric-label">Sell Price</div><div className="metric-value">{fmt(totals.totalSell)}</div></div>
+      <div className="metric-card"><div className="metric-label">Gross Profit</div><div className="metric-value text-green">{fmt(totals.gp)}</div></div>
+      <div className="metric-card"><div className="metric-label">Total Cost</div><div className="metric-value">{fmt(totals.totalCost)}</div></div>
+      <div className="metric-card"><div className="metric-label">Gross Margin</div><div className="metric-value" style={{color:totals.margin>30?'var(--green)':totals.margin>20?'var(--yellow)':'var(--red)'}}>{pct(totals.margin)}</div></div>
+    </div>
+    <div className="card">
+      <div className="card-title">Line Item Breakdown</div>
+      <table className="tbl">
+        <thead><tr><th>Item</th><th>Cost</th><th>Sell</th><th>GP</th><th>Margin</th></tr></thead>
+        <tbody>{est.lineItems.map(li=>{const c=calcLine(li);return(
+          <tr key={li.id}>
+            <td><div style={{fontWeight:500}}>{li.name}</div><div style={{fontSize:11,color:'var(--text3)'}}>{li.unit} × {li.qty}</div></td>
+            <td className="tbl-num">{fmt(c.cost)}</td>
+            <td className="tbl-num text-accent">{fmt(c.sellPrice)}</td>
+            <td className="tbl-num text-green">{fmt(c.sellPrice-c.cost)}</td>
+            <td className="tbl-num" style={{color:c.margin>30?'var(--green)':c.margin>20?'var(--yellow)':'var(--red)'}}>{pct(c.margin)}</td>
+          </tr>
+        );})}
+        </tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODULE: AUTOMATION / CAMPAIGNS
+   ════════════════════════════════════════════════════════════ */
+function Automation({campaigns,setCampaigns}){
+  const [editModal,setEditModal]=useState(null);
+  const [newModal,setNewModal]=useState(false);
+
+  function toggleCampaign(id){ setCampaigns(prev=>prev.map(c=>c.id===id?{...c,active:!c.active}:c)); }
+
+  const typeIcon={email:'📧',sms:'💬',vm:'🎙'};
+  const typeClass={email:'step-email',sms:'step-sms',vm:'step-vm'};
+  const typeName={email:'Email',sms:'SMS',vm:'Voicemail'};
+
+  return <div className="content">
+    <div className="grid-4 mb-20">
+      <div className="metric-card"><div className="metric-label">Active Campaigns</div><div className="metric-value">{campaigns.filter(c=>c.active).length}</div></div>
+      <div className="metric-card"><div className="metric-label">Total Enrolled</div><div className="metric-value">{campaigns.reduce((s,c)=>s+c.stats.enrolled,0)}</div></div>
+      <div className="metric-card"><div className="metric-label">Avg Open Rate</div><div className="metric-value">{pct(campaigns.reduce((s,c)=>s+c.stats.opened,0)/Math.max(campaigns.reduce((s,c)=>s+c.stats.enrolled,0),1)*100)}</div></div>
+      <div className="metric-card"><div className="metric-label">Avg Response</div><div className="metric-value">{pct(campaigns.reduce((s,c)=>s+c.stats.responded,0)/Math.max(campaigns.reduce((s,c)=>s+c.stats.enrolled,0),1)*100)}</div></div>
+    </div>
+
+    <div style={{display:'flex',flexDirection:'column',gap:12}}>
+      {campaigns.map(c=>(
+        <div key={c.id} className="campaign-card">
+          <div className="campaign-icon" style={{background:c.active?'rgba(61,201,138,0.1)':'var(--surface)'}}>{c.active?'⚡':'⏸'}</div>
+          <div style={{flex:1}}>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:3}}>
+              <div style={{fontSize:14,fontWeight:600,color:'var(--text)'}}>{c.name}</div>
+              <Pill color={c.active?'green':'gray'}>{c.active?'Active':'Paused'}</Pill>
+            </div>
+            <div style={{fontSize:12,color:'var(--text3)',marginBottom:8}}>Trigger: {c.trigger}</div>
+            <div style={{display:'flex',gap:5,flexWrap:'wrap',marginBottom:8}}>
+              {c.steps.map((s,i)=><span key={i} className={`step-tag ${typeClass[s.type]}`}>{typeIcon[s.type]} {typeName[s.type]} {s.delay===0?'· Now':s.delay<0?`· ${Math.abs(s.delay)}d before`:`· Day ${s.delay}`}</span>)}
+            </div>
+            <div style={{display:'flex',gap:14,fontSize:11,color:'var(--text3)'}}>
+              <span>{c.stats.enrolled} enrolled</span>
+              <span>{pct(c.stats.opened/Math.max(c.stats.enrolled,1)*100)} open rate</span>
+              <span>{pct(c.stats.responded/Math.max(c.stats.enrolled,1)*100)} response rate</span>
+            </div>
+            <div style={{fontSize:11,color:'var(--text4)',marginTop:4}}>Services: {c.serviceTypes.join(', ')}</div>
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:8,alignItems:'flex-end',flexShrink:0}}>
+            <Toggle on={c.active} onChange={()=>toggleCampaign(c.id)}/>
+            <button className="btn btn-ghost btn-xs" onClick={()=>setEditModal(c)}>Edit</button>
+          </div>
+        </div>
+      ))}
+      <div className="campaign-card" style={{borderStyle:'dashed',opacity:0.6,cursor:'pointer',justifyContent:'center',alignItems:'center'}} onClick={()=>setNewModal(true)}>
+        <span style={{fontSize:22,marginRight:10}}>+</span>
+        <span style={{fontSize:13,color:'var(--text3)'}}>Create new campaign</span>
+      </div>
+    </div>
+
+    {newModal && <Modal title="New Campaign" size="md" onClose={()=>setNewModal(false)} footer={<><button className="btn btn-ghost" onClick={()=>setNewModal(false)}>Cancel</button><button className="btn btn-primary" onClick={()=>setNewModal(false)}>Create</button></>}>
+      <FormField label="Campaign Name"><input className="form-input" placeholder="e.g. Post-Job Review Request"/></FormField>
+      <FormField label="Trigger"><select className="form-select">
+        <option>New lead added</option><option>Estimate sent — no response</option><option>Inspection scheduled</option><option>Inspection completed</option><option>No activity 30+ days</option><option>Missed call logged</option><option>Custom</option>
+      </select></FormField>
+      <FormField label="Service Types"><div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:4}}>{SERVICE_TYPES.map(s=><label key={s} style={{display:'flex',alignItems:'center',gap:5,fontSize:13,color:'var(--text2)',cursor:'pointer'}}><input type="checkbox" defaultChecked/>{s}</label>)}</div></FormField>
+      <div style={{marginTop:12,padding:12,background:'var(--surface)',borderRadius:'var(--r)',fontSize:12,color:'var(--text3)'}}>💡 Automation pauses automatically when a customer replies via SMS or email.</div>
+    </Modal>}
+  </div>;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODULE: INVOICING
+   ════════════════════════════════════════════════════════════ */
+function Invoicing({invoices,setInvoices,leads}){
+  const [tab,setTab]=useState('all');
+  const [newModal,setNewModal]=useState(false);
+  const [selInv,setSelInv]=useState(null);
+
+  const filtered = tab==='all'?invoices:invoices.filter(i=>i.status.toLowerCase()===tab);
+  const totalBilled=invoices.reduce((s,i)=>s+i.amount,0);
+  const totalPaid=invoices.reduce((s,i)=>s+i.paid,0);
+  const totalOverdue=invoices.filter(i=>i.status==='Overdue').reduce((s,i)=>s+(i.amount-i.paid),0);
+  const totalPending=invoices.filter(i=>i.status==='Unpaid').reduce((s,i)=>s+i.amount,0);
+
+  const statusColor={Paid:'green',Unpaid:'yellow',Partial:'blue',Overdue:'red'};
+
+  return <div className="content">
+    <div className="grid-4 mb-20">
+      <div className="metric-card"><div className="metric-label">Total Billed</div><div className="metric-value">{fmt(totalBilled)}</div></div>
+      <div className="metric-card"><div className="metric-label">Collected</div><div className="metric-value text-green">{fmt(totalPaid)}</div></div>
+      <div className="metric-card"><div className="metric-label">Pending</div><div className="metric-value text-yellow">{fmt(totalPending)}</div></div>
+      <div className="metric-card"><div className="metric-label">Overdue</div><div className="metric-value text-red">{fmt(totalOverdue)}</div></div>
+    </div>
+
+    <div className="tabs">
+      {['all','paid','unpaid','partial','overdue'].map(t=><button key={t} className={`tab-btn ${tab===t?'active':''}`} onClick={()=>setTab(t)} style={{textTransform:'capitalize'}}>{t}</button>)}
+    </div>
+
+    <div>
+      {filtered.map(inv=>{
+        const lead=leads.find(l=>l.id===inv.leadId);
+        const paidPct=inv.amount>0?(inv.paid/inv.amount)*100:0;
+        return <div key={inv.id} className="invoice-row" onClick={()=>setSelInv(inv)}>
+          <div style={{width:90,flexShrink:0}}>
+            <div style={{fontSize:12,fontFamily:'var(--mono)',color:'var(--text3)'}}>{inv.number}</div>
+            <div style={{fontSize:10,color:'var(--text4)',marginTop:1}}>{inv.type}</div>
+          </div>
+          <div style={{flex:1}}>
+            <div style={{fontSize:13,fontWeight:500,color:'var(--text)'}}>{lead?.name||'Unknown'}</div>
+            <div style={{fontSize:11,color:'var(--text3)'}}>{inv.title}</div>
+          </div>
+          <div style={{flex:1}}>
+            <ProgressBar value={inv.paid} max={inv.amount} color='var(--green)'/>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:'var(--text4)',fontFamily:'var(--mono)',marginTop:3}}>
+              <span>Paid: {fmt(inv.paid)}</span><span>Balance: {fmt(inv.amount-inv.paid)}</span>
+            </div>
+          </div>
+          <div style={{width:80,textAlign:'right',fontFamily:'var(--mono)',fontSize:14,fontWeight:600,color:'var(--text)',flexShrink:0}}>{fmt(inv.amount)}</div>
+          <div style={{flexShrink:0}}><Pill color={statusColor[inv.status]||'gray'}>{inv.status}</Pill></div>
+          <div style={{fontSize:11,color:new Date(inv.dueDate)<new Date()&&inv.status!=='Paid'?'var(--red)':'var(--text4)',fontFamily:'var(--mono)',flexShrink:0,width:70,textAlign:'right'}}>{inv.dueDate}</div>
+        </div>;
+      })}
+    </div>
+
+    {selInv && <Modal title={selInv.number} size="md" onClose={()=>setSelInv(null)} footer={
+      <><button className="btn btn-ghost" onClick={()=>setSelInv(null)}>Close</button><button className="btn btn-primary">Record Payment</button></>
+    }>
+      <div className="grid-2 mb-16">
+        <div><div style={{fontSize:11,color:'var(--text3)',marginBottom:3}}>BILLED</div><div style={{fontSize:22,fontWeight:600,fontFamily:'var(--mono)'}}>{fmt(selInv.amount)}</div></div>
+        <div><div style={{fontSize:11,color:'var(--text3)',marginBottom:3}}>COLLECTED</div><div style={{fontSize:22,fontWeight:600,fontFamily:'var(--mono)',color:'var(--green)'}}>{fmt(selInv.paid)}</div></div>
+      </div>
+      <div className="mb-12"><ProgressBar value={selInv.paid} max={selInv.amount} color='var(--green)'/></div>
+      <div className="divider"/>
+      <div className="form-row form-row-2">
+        <FormField label="Invoice Type"><div style={{padding:'9px 12px',background:'var(--surface)',borderRadius:'var(--r)',fontSize:13,color:'var(--text2)'}}>{selInv.type}</div></FormField>
+        <FormField label="Due Date"><div style={{padding:'9px 12px',background:'var(--surface)',borderRadius:'var(--r)',fontSize:13,color:'var(--text2)'}}>{selInv.dueDate}</div></FormField>
+      </div>
+      <FormField label="Record Payment Amount"><input className="form-input" type="number" placeholder="0.00"/></FormField>
+    </Modal>}
+  </div>;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODULE: JOB COST / PROFITABILITY
+   ════════════════════════════════════════════════════════════ */
+function JobCost({jobs,setJobs,leads}){
+  const [selJob,setSelJob]=useState(jobs[0]||null);
+  const [tab,setTab]=useState('detail');
+  const [editModal,setEditModal]=useState(null);
+
+  function jMetrics(j){
+    const totalBudget=j.budgetMaterial+j.budgetLabor+j.budgetSub;
+    const totalActual=j.actualMaterial+j.actualLabor+j.actualSub;
+    const gp=j.revenue-totalActual;
+    const margin=j.revenue>0?gp/j.revenue*100:0;
+    const variance=totalActual-totalBudget;
+    return {totalBudget,totalActual,gp,margin,variance,over:totalActual>totalBudget};
+  }
+
+  const allMetrics=jobs.map(j=>({...j,...jMetrics(j)}));
+  const avgMargin=allMetrics.length?allMetrics.reduce((s,j)=>s+j.margin,0)/allMetrics.length:0;
+  const totalRevenue=jobs.reduce((s,j)=>s+j.revenue,0);
+  const totalGP=allMetrics.reduce((s,j)=>s+j.gp,0);
+  const atRisk=allMetrics.filter(j=>j.over&&j.status==='Active').length;
+
+  const m = selJob ? jMetrics(selJob) : null;
+
+  return <div style={{display:'flex',height:'100%',overflow:'hidden'}}>
+    <div style={{width:230,borderRight:'1px solid var(--border)',background:'var(--bg2)',padding:14,flexShrink:0,overflow:'auto'}}>
+      <div className="section-label mb-10">Jobs</div>
+      {jobs.map(j=>{const jm=jMetrics(j);return(
+        <div key={j.id} onClick={()=>{setSelJob(j);setTab('detail');}} style={{padding:'10px 12px',borderRadius:'var(--r)',cursor:'pointer',marginBottom:6,background:selJob?.id===j.id?'var(--accent-glow)':'var(--surface)',border:`1px solid ${selJob?.id===j.id?'rgba(224,123,58,0.25)':jm.over?'rgba(224,80,80,0.2)':'var(--border)'}`,transition:'all 0.15s'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+            <div style={{fontSize:12,fontWeight:600,color:selJob?.id===j.id?'var(--accent)':'var(--text)',marginBottom:2}}>{j.name}</div>
+            {jm.over && <span style={{fontSize:9,color:'var(--red)',fontWeight:700}}>⚠ OVER</span>}
+          </div>
+          <div style={{fontSize:11,color:'var(--text3)',marginBottom:4}}>{j.status}</div>
+          <div style={{fontSize:12,fontFamily:'var(--mono)',color:jm.margin>30?'var(--green)':jm.margin>20?'var(--yellow)':'var(--red)'}}>{pct(jm.margin)} margin</div>
+        </div>
+      );})}
+      <button className="btn btn-ghost btn-sm w-full mt-12" style={{marginTop:10}}>+ New Job Budget</button>
+    </div>
+
+    <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden'}}>
+      <div style={{padding:'12px 24px',borderBottom:'1px solid var(--border)',background:'var(--bg2)',flexShrink:0}}>
+        <div className="grid-4">
+          <div className="metric-card"><div className="metric-label">Total Revenue</div><div className="metric-value">{fmt(totalRevenue)}</div></div>
+          <div className="metric-card"><div className="metric-label">Total Gross Profit</div><div className="metric-value text-green">{fmt(totalGP)}</div></div>
+          <div className="metric-card"><div className="metric-label">Avg Margin</div><div className="metric-value" style={{color:avgMargin>30?'var(--green)':'var(--yellow)'}}>{pct(avgMargin)}</div></div>
+          <div className="metric-card"><div className="metric-label">Budget At Risk</div><div className="metric-value" style={{color:atRisk>0?'var(--red)':'var(--green)'}}>{atRisk} jobs</div></div>
+        </div>
+      </div>
+
+      {selJob && m && <div style={{flex:1,overflow:'auto',padding:24}}>
+        <div className="tabs">
+          {['detail','budget','profitability'].map(t=><button key={t} className={`tab-btn ${tab===t?'active':''}`} onClick={()=>setTab(t)} style={{textTransform:'capitalize'}}>{t}</button>)}
+        </div>
+
+        {tab==='detail' && <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}}>
+          <div>
+            <div className="card mb-16">
+              <div className="card-title">{selJob.name} — P&L</div>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:14}}>
+                <div><div style={{fontSize:28,fontWeight:600,fontFamily:'var(--mono)',color:'var(--green)'}}>{fmt(m.gp)}</div><div style={{fontSize:12,color:'var(--text3)'}}>Gross Profit · {pct(m.margin)} margin</div></div>
+                <div style={{textAlign:'right'}}><div style={{fontSize:12,color:'var(--text3)'}}>Contract</div><div style={{fontSize:18,fontWeight:600,fontFamily:'var(--mono)'}}>{fmt(selJob.revenue)}</div></div>
+              </div>
+              <div className="profit-box">
+                <div className="p-row"><span className="p-lbl">Revenue</span><span className="p-val">{fmt(selJob.revenue)}</span></div>
+                <div className="p-row"><span className="p-lbl">Materials</span><span className="p-val text-red">({fmt(selJob.actualMaterial)})</span></div>
+                <div className="p-row"><span className="p-lbl">Labor</span><span className="p-val text-red">({fmt(selJob.actualLabor)})</span></div>
+                <div className="p-row"><span className="p-lbl">Subcontractors</span><span className="p-val text-red">({fmt(selJob.actualSub)})</span></div>
+                <div className="p-divider"/>
+                <div className="p-row p-total"><span className="p-lbl">Gross Profit</span><span className="p-val text-green">{fmt(m.gp)}</span></div>
+              </div>
+            </div>
+            <div className="card">
+              <div className="card-title">Cost Breakdown</div>
+              {[['Materials',selJob.actualMaterial,selJob.budgetMaterial,'var(--accent)'],['Labor',selJob.actualLabor,selJob.budgetLabor,'var(--blue)'],['Subcontractors',selJob.actualSub,selJob.budgetSub,'var(--purple)']].map(([lbl,act,bud,col])=>(
+                <div key={lbl} className="jcb-row">
+                  <div className="jcb-label">{lbl}</div>
+                  <ProgressBar value={act} max={bud||1} color={col} warn/>
+                  <div className={`jcb-val ${act>bud?'jcb-over':''}`}>{fmt(act)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="card mb-16">
+              <div className="card-title">All Jobs — Profitability Ranking</div>
+              <table className="tbl">
+                <thead><tr><th>Job</th><th>Revenue</th><th>Margin</th><th>Status</th></tr></thead>
+                <tbody>{[...allMetrics].sort((a,b)=>b.margin-a.margin).map(j=>(
+                  <tr key={j.id} style={{cursor:'pointer',background:j.id===selJob.id?'var(--accent-glow)':''}} onClick={()=>setSelJob(jobs.find(x=>x.id===j.id))}>
+                    <td><div style={{fontWeight:500}}>{j.name}</div>{j.over&&<div style={{fontSize:10,color:'var(--red)'}}>⚠ Over budget</div>}</td>
+                    <td className="tbl-num">{fmt(j.revenue)}</td>
+                    <td className="tbl-num" style={{color:j.margin>30?'var(--green)':j.margin>20?'var(--yellow)':'var(--red)'}}>{pct(j.margin)}</td>
+                    <td><Pill color={j.status==='Completed'?'green':j.status==='Active'?'blue':'gray'}>{j.status}</Pill></td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>}
+
+        {tab==='budget' && <div style={{maxWidth:600}}>
+          <div className="card mb-16">
+            <div className="card-title">Budget vs Actual — {selJob.name}</div>
+            <div style={{marginBottom:16,padding:'12px 16px',background:m.over?'rgba(224,80,80,0.08)':'rgba(61,201,138,0.08)',borderRadius:'var(--r)',border:`1px solid ${m.over?'rgba(224,80,80,0.2)':'rgba(61,201,138,0.2)'}`}}>
+              <div style={{fontSize:12,color:'var(--text2)',marginBottom:4}}>Budget Variance</div>
+              <div style={{fontSize:22,fontWeight:600,fontFamily:'var(--mono)',color:m.over?'var(--red)':'var(--green)'}}>{m.over?'+ ':''}{fmt(Math.abs(m.variance))} {m.over?'over budget':'under budget'}</div>
+            </div>
+            {[['Materials',selJob.actualMaterial,selJob.budgetMaterial],['Labor',selJob.actualLabor,selJob.budgetLabor],['Subcontractors',selJob.actualSub,selJob.budgetSub]].map(([lbl,act,bud])=>(
+              <div key={lbl} style={{marginBottom:18}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:6}}>
+                  <span style={{fontSize:13,color:'var(--text2)'}}>{lbl}</span>
+                  <span style={{fontSize:12,fontFamily:'var(--mono)',color:act>bud?'var(--red)':'var(--text2)'}}>{fmt(act)} / {fmt(bud)}</span>
+                </div>
+                <ProgressBar value={act} max={bud||1} color={act>bud?'var(--red)':'var(--green)'} warn/>
+                {act>bud&&<div style={{fontSize:11,color:'var(--red)',marginTop:3}}>⚠ {fmt(act-bud)} over budget</div>}
+              </div>
+            ))}
+          </div>
+        </div>}
+
+        {tab==='profitability' && <div style={{maxWidth:500}}>
+          <div className="grid-2 mb-16">
+            <div className="metric-card"><div className="metric-label">Revenue</div><div className="metric-value">{fmt(selJob.revenue)}</div></div>
+            <div className="metric-card"><div className="metric-label">Hard Cost</div><div className="metric-value">{fmt(m.totalActual)}</div></div>
+            <div className="metric-card"><div className="metric-label">Gross Profit</div><div className="metric-value text-green">{fmt(m.gp)}</div></div>
+            <div className="metric-card"><div className="metric-label">Gross Margin</div><div className="metric-value" style={{color:m.margin>30?'var(--green)':m.margin>20?'var(--yellow)':'var(--red)'}}>{pct(m.margin)}</div></div>
+          </div>
+          <div className="card">
+            <div style={{fontSize:12,color:'var(--text3)',lineHeight:1.8}}>
+              <strong style={{color:'var(--text2)'}}>Planned Labor:</strong> {fmt(selJob.budgetLabor)}<br/>
+              <strong style={{color:'var(--text2)'}}>Actual Labor:</strong> <span style={{color:selJob.actualLabor>selJob.budgetLabor?'var(--red)':'var(--green)'}}>{fmt(selJob.actualLabor)}</span><br/>
+              <strong style={{color:'var(--text2)'}}>Planned Material:</strong> {fmt(selJob.budgetMaterial)}<br/>
+              <strong style={{color:'var(--text2)'}}>Actual Material:</strong> <span style={{color:selJob.actualMaterial>selJob.budgetMaterial?'var(--red)':'var(--green)'}}>{fmt(selJob.actualMaterial)}</span>
+            </div>
+          </div>
+        </div>}
+      </div>}
+    </div>
+  </div>;
+}
+
+/* ════════════════════════════════════════════════════════════
+   ROOT APP
+   ════════════════════════════════════════════════════════════ */
+function App(){
+  const [view,setView]=useState('dashboard');
+  const [leads,setLeads]=useState(INIT_LEADS);
+  const [comms,setComms]=useState(INIT_COMMS);
+  const [estimates,setEstimates]=useState(INIT_ESTIMATES);
+  const [invoices,setInvoices]=useState(INIT_INVOICES);
+  const [jobs,setJobs]=useState(INIT_JOBS);
+  const [campaigns,setCampaigns]=useState(INIT_CAMPAIGNS);
+  const [showAddLead,setShowAddLead]=useState(false);
+
+  const NAV=[
+    {section:'Overview',items:[{id:'dashboard',label:'Dashboard',icon:'◈'},{id:'crm',label:'CRM & Leads',icon:'👤',badge:leads.filter(l=>l.stage==='New Lead').length||null},{id:'pipeline',label:'Pipeline',icon:'⬡'}]},
+    {section:'Sales',items:[{id:'estimates',label:'Estimates',icon:'◳'},{id:'automation',label:'Campaigns',icon:'⟲',badge:campaigns.filter(c=>c.active).length}]},
+    {section:'Operations',items:[{id:'invoicing',label:'Invoicing',icon:'◻'},{id:'jobcost',label:'Job Costs',icon:'▦'}]},
+  ];
+
+  const TITLES={dashboard:'Dashboard',crm:'CRM & Leads',pipeline:'Sales Pipeline',estimates:'Estimating',automation:'Automation & Campaigns',invoicing:'Invoicing',jobcost:'Job Costs & Profitability'};
+  const CTA={dashboard:'+ New Lead',crm:'+ New Lead',pipeline:'+ New Lead',estimates:'+ New Estimate',automation:'+ New Campaign',invoicing:'+ New Invoice',jobcost:'+ Log Costs'};
+
+  function handleCTA(){
+    if(['dashboard','crm','pipeline'].includes(view)) setShowAddLead(true);
+  }
+
+  return <div className="app">
+    <div className="sidebar">
+      <div className="logo">
+        <div className="logo-mark">🏠</div>
+        <div><div className="logo-name">RoofPro</div><div className="logo-tag">BUSINESS OS</div></div>
+      </div>
+      <div className="nav">
+        {NAV.map(g=><div key={g.section} className="nav-group">
+          <div className="nav-section-label">{g.section}</div>
+          {g.items.map(item=><button key={item.id} className={`nav-btn ${view===item.id?'active':''}`} onClick={()=>setView(item.id)}>
+            <span className="ni">{item.icon}</span>{item.label}
+            {item.badge&&<span className="nav-badge">{item.badge}</span>}
+          </button>)}
+        </div>)}
+      </div>
+      <div className="sidebar-user">
+        <div className="user-pill">
+          <div className="avatar">JM</div>
+          <div><div className="user-nm">Jake Martinez</div><div className="user-role">Owner · Admin</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div className="main">
+      <div className="topbar">
+        <div className="page-title">{TITLES[view]}</div>
+        <div className="topbar-right">
+          <button className="btn btn-ghost btn-sm">🔔</button>
+          <button className="btn btn-ghost btn-sm">⚙</button>
+          <button className="btn btn-primary" onClick={handleCTA}>{CTA[view]}</button>
+        </div>
+      </div>
+
+      {view==='dashboard'&&<Dashboard leads={leads} estimates={estimates} invoices={invoices} jobs={jobs} setView={setView}/>}
+      {view==='crm'&&<CRM leads={leads} setLeads={setLeads} comms={comms} setComms={setComms} setView={setView}/>}
+      {view==='pipeline'&&<Pipeline leads={leads} setLeads={setLeads}/>}
+      {view==='estimates'&&<Estimating leads={leads} estimates={estimates} setEstimates={setEstimates}/>}
+      {view==='automation'&&<Automation campaigns={campaigns} setCampaigns={setCampaigns}/>}
+      {view==='invoicing'&&<Invoicing invoices={invoices} setInvoices={setInvoices} leads={leads}/>}
+      {view==='jobcost'&&<JobCost jobs={jobs} setJobs={setJobs} leads={leads}/>}
+    </div>
+
+    {showAddLead&&<LeadFormModal onSave={data=>{setLeads(prev=>[...prev,{...data,id:genId(),createdAt:new Date().toISOString(),tags:[]}]);setShowAddLead(false);}} onClose={()=>setShowAddLead(false)}/>}
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
